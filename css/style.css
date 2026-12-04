@@ -35,3 +35,6 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;ba
   .preview-panel .utility-btn{padding:6px 8px}
   .preview-panel .transport{gap:7px}
 }
+
+/* PROJECT SAVE / RESTORE CONTROLS */
+.header-actions{flex-wrap:wrap}.header-actions .install-btn{font-size:9px;padding:8px 10px}.header-actions .local-badge{font-size:8px;letter-spacing:.7px;white-space:nowrap}@media(max-width:520px){.header-actions{gap:4px}.header-actions .install-btn{font-size:7px;padding:7px 6px;letter-spacing:.2px}.header-actions #saveStatus{display:none}}
