@@ -27,5 +27,10 @@ async function startExport(){if(!audio.src||recording)return;initAudio();await a
 function finishRecording(){if(!recording)return;if(recorder&&recorder.state!=='inactive')recorder.stop();audio.pause();$('playBtn').textContent='▶';$('progressBar').style.width='100%'}
 $('exportBtn').addEventListener('click',startExport);
 ['intensity','bars','bass','speed','glow'].forEach(id=>$(id).addEventListener('input',()=>$(id+'Out').textContent=$(id).value+(id==='bars'?'':'%')));
-setupStyles();resizeCanvas(false);draw();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn));
+setupStyles();resizeCanvas(false);draw();
+let deferredInstallPrompt=null;const installBtn=$('installBtn');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;installBtn.hidden=false});
+installBtn.addEventListener('click',async()=>{if(!deferredInstallPrompt){alert('Открой меню Chrome ⋮ и выбери «Установить приложение» или «Добавить на главный экран».');return}deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installBtn.hidden=true});
+window.addEventListener('appinstalled',()=>{installBtn.hidden=true;deferredInstallPrompt=null});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn));
 })();
