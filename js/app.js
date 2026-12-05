@@ -54,7 +54,7 @@ function fftForFrame(channels,sampleRate,seconds){
 async function loadMuxer(){return await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs')}
 async function encodeOffline(){
  if(!audioBlob||recording)return;
- recording=true;audio.pause();$('playBtn').textContent='▶';cancelAnimationFrame(raf);
+ recording=true;audio.pause();$('playBtn').textContent='▶';$('playBtn').disabled=true;$('stopBtn').disabled=true;$('seek').disabled=true;cancelAnimationFrame(raf);
  if(!('VideoEncoder'in window)||!('AudioEncoder'in window)||!('VideoFrame'in window)){throw new Error('В этом браузере нет WebCodecs. Офлайн-экспорт требует актуальный Chrome.')}
  const format=$('exportFormat').value,fps=+$('fps').value;
  const decodeCtx=new(window.AudioContext||window.webkitAudioContext)();
@@ -105,7 +105,7 @@ async function startExport(){
   $('downloadLink').href=lastBlobUrl;$('downloadLink').download='alexter-visualizer.'+extension;$('downloadLink').textContent='↓ Сохранить '+extension.toUpperCase()+' на устройство';$('downloadLink').hidden=false;
   $('progressBar').style.width='100%';$('exportStatus').textContent='Готово · '+(blob.size/1048576).toFixed(1)+' MB · офлайн · '+extension.toUpperCase();
  }catch(e){console.error(e);$('exportStatus').textContent='Ошибка офлайн-экспорта: '+e.message;alert('Не удалось создать видео. '+e.message)}
- finally{recording=false;$('exportBtn').disabled=false;resizeCanvas(false);lastFrame=0;draw()}
+ finally{recording=false;$('exportBtn').disabled=false;$('playBtn').disabled=!audio.src;$('stopBtn').disabled=!audio.src;$('seek').disabled=!audio.src;resizeCanvas(false);lastFrame=0;draw()}
 }
 $('exportBtn').addEventListener('click',startExport);
 ['intensity','bars','bass','speed','glow','pulseAmount','lightningPower','lightningRate'].forEach(id=>$(id).addEventListener('input',()=>$(id+'Out').textContent=$(id).value+(id==='bars'||id==='lightningRate'?'':'%')));
