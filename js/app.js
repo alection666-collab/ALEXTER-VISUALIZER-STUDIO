@@ -98,6 +98,7 @@ async function encodeOffline(){
 }
 async function startExport(){
  if(!audio.src||recording)return;
+ audio.pause();if(audioCtx&&audioCtx.state==='running')await audioCtx.suspend();$('playBtn').textContent='▶';
  try{
   $('exportBtn').disabled=true;$('downloadLink').hidden=true;$('exportStatus').textContent='Подготовка офлайн-экспорта…';
   const result=await encodeOffline(),blob=result.blob,extension=result.format;
@@ -107,7 +108,11 @@ async function startExport(){
  }catch(e){console.error(e);$('exportStatus').textContent='Ошибка офлайн-экспорта: '+e.message;alert('Не удалось создать видео. '+e.message)}
  finally{recording=false;$('exportBtn').disabled=false;$('playBtn').disabled=!audio.src;$('stopBtn').disabled=!audio.src;$('seek').disabled=!audio.src;resizeCanvas(false);lastFrame=0;draw()}
 }
+$('exportBtn').type='button';
 $('exportBtn').addEventListener('click',startExport);
+document.addEventListener('click',e=>{if(e.target.closest('#exportBtn')){e.preventDefault();audio.pause();if(audioCtx&&audioCtx.state==='running')audioCtx.suspend().catch(()=>{});$('playBtn').textContent='▶'}},true);
+audio.addEventListener('play',e=>{if(recording){audio.pause();$('playBtn').textContent='▶'}});
+
 ['intensity','bars','bass','speed','glow','pulseAmount','lightningPower','lightningRate'].forEach(id=>$(id).addEventListener('input',()=>$(id+'Out').textContent=$(id).value+(id==='bars'||id==='lightningRate'?'':'%')));
 setupStyles();setupFullscreen();setupProjectPersistence();resizeCanvas(false);draw();
 let deferredInstallPrompt=null;const installBtn=$('installBtn');
