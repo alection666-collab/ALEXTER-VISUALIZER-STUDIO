@@ -38,3 +38,13 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;ba
 
 /* PROJECT SAVE / RESTORE CONTROLS */
 .header-actions{flex-wrap:wrap}.header-actions .install-btn{font-size:9px;padding:8px 10px}.header-actions .local-badge{font-size:8px;letter-spacing:.7px;white-space:nowrap}@media(max-width:520px){.header-actions{gap:4px}.header-actions .install-btn{font-size:7px;padding:7px 6px;letter-spacing:.2px}.header-actions #saveStatus{display:none}}
+
+/* AUDIO REACTIVE BACKGROUND FX */
+.audio-fx-panel{margin-top:16px;padding:13px;border:1px solid #594027;border-radius:9px;background:linear-gradient(145deg,#241711,#11100e);box-shadow:inset 0 1px #ffffff0b}
+.audio-fx-title{display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--yellow);font-size:10px;font-weight:950;letter-spacing:1.2px;margin-bottom:10px}
+.audio-fx-title small{color:var(--muted);font-size:8px;letter-spacing:.7px}
+.fx-check{display:flex;align-items:center;gap:9px;padding:8px 0;color:#eee2d1;font-size:11px}
+.fx-check input{width:17px;height:17px;accent-color:var(--yellow);flex:none}
+.fx-range{margin:8px 0}
+.fx-note{display:block;color:var(--muted);font-size:9px;line-height:1.45;margin-top:8px}
+@media(max-width:520px){.audio-fx-panel{padding:10px}.audio-fx-title{font-size:9px}.audio-fx-title small{font-size:7px}.fx-check{font-size:10px}}
