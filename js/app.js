@@ -54,7 +54,7 @@ function fftForFrame(channels,sampleRate,seconds){
 async function loadMuxer(){return await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs')}
 async function encodeOffline(){
  if(!audioBlob||recording)return;
- cancelAnimationFrame(raf);
+ recording=true;audio.pause();$('playBtn').textContent='▶';cancelAnimationFrame(raf);
  if(!('VideoEncoder'in window)||!('AudioEncoder'in window)||!('VideoFrame'in window)){throw new Error('В этом браузере нет WebCodecs. Офлайн-экспорт требует актуальный Chrome.')}
  const format=$('exportFormat').value,fps=+$('fps').value;
  const decodeCtx=new(window.AudioContext||window.webkitAudioContext)();
@@ -69,12 +69,13 @@ async function encodeOffline(){
  const audioConfig={codec:'mp4a.40.2',sampleRate:audioBuffer.sampleRate,numberOfChannels:channels.length,bitrate:192000};
  const [vc,ac]=await Promise.all([VideoEncoder.isConfigSupported(videoConfig),AudioEncoder.isConfigSupported(audioConfig)]);
  if(!vc.supported||!ac.supported)throw new Error('Устройство не поддерживает аппаратное кодирование H.264/AAC для выбранного разрешения.');
- const videoEncoder=new VideoEncoder({output:(chunk,meta)=>muxer.addVideoChunk(chunk,meta),error:e=>{throw e}});
- const audioEncoder=new AudioEncoder({output:(chunk,meta)=>muxer.addAudioChunk(chunk,meta),error:e=>{throw e}});
+ let encoderFailure=null;
+ const videoEncoder=new VideoEncoder({output:(chunk,meta)=>muxer.addVideoChunk(chunk,meta),error:e=>{encoderFailure=e}});
+ const audioEncoder=new AudioEncoder({output:(chunk,meta)=>muxer.addAudioChunk(chunk,meta),error:e=>{encoderFailure=e}});
  videoEncoder.configure(videoConfig);audioEncoder.configure(audioConfig);
  const totalFrames=Math.ceil(audioBuffer.duration*fps),totalSamples=audioBuffer.length,channelsCount=channels.length;
  $('exportStatus').textContent='Офлайн-рендер: подготовка кадров…';$('progressBar').style.width='0%';
- recording=true;$('exportBtn').disabled=true;$('downloadLink').hidden=true;
+ $('exportBtn').disabled=true;$('downloadLink').hidden=true;
  for(let frame=0;frame<totalFrames;frame++){
   const seconds=frame/fps,analysis=fftForFrame(channels,audioBuffer.sampleRate,seconds);
   draw(seconds*1000,analysis);
@@ -90,7 +91,7 @@ async function encodeOffline(){
   audioEncoder.encode(ad);ad.close();
   if(offset%(chunkSize*24)===0){$('progressBar').style.width=(85+offset/totalSamples*10)+'%';$('exportStatus').textContent='Кодирование звука · '+Math.round(offset/totalSamples*100)+'%';await new Promise(r=>setTimeout(r,0))}
  }
- await Promise.all([videoEncoder.flush(),audioEncoder.flush()]);videoEncoder.close();audioEncoder.close();muxer.finalize();
+ await Promise.all([videoEncoder.flush(),audioEncoder.flush()]);videoEncoder.close();audioEncoder.close();if(encoderFailure)throw encoderFailure;muxer.finalize();
  let blob=new Blob([target.buffer],{type:'video/mp4'});
  if(format!=='mp4')blob=await convertVideo(blob,format);
  return{blob,format};
