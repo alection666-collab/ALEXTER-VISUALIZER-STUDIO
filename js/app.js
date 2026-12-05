@@ -45,7 +45,7 @@ function fftForFrame(channels,sampleRate,seconds){
  const N=2048,real=new Float64Array(N),imag=new Float64Array(N),wave=new Uint8Array(N);
  const center=Math.floor(seconds*sampleRate),start=center-N/2,channel=channels[0];
  for(let i=0;i<N;i++){const ix=start+i,v=ix>=0&&ix<channel.length?channel[ix]:0;real[i]=v*(.5-.5*Math.cos(2*Math.PI*i/(N-1)));wave[i]=Math.max(0,Math.min(255,Math.round(128+v*110)))}
- let j=0;for(let i=0;i<N;i++){if(i<j){[real[i],real[j]]=[real[j],real[i]]}[...[]];let bit=N>>1;while(bit&&(j&bit)){j^=bit;bit>>=1}j^=bit}
+ let j=0;for(let i=0;i<N;i++){if(i<j){[real[i],real[j]]=[real[j],real[i]]}let bit=N>>1;while(bit&&(j&bit)){j^=bit;bit>>=1}j^=bit}
  for(let len=2;len<=N;len<<=1){const angle=-2*Math.PI/len,wr0=Math.cos(angle),wi0=Math.sin(angle);for(let i=0;i<N;i+=len){let wr=1,wi=0;for(let k=0;k<len/2;k++){const a=i+k,b=a+len/2,tr=wr*real[b]-wi*imag[b],ti=wr*imag[b]+wi*real[b];real[b]=real[a]-tr;imag[b]=imag[a]-ti;real[a]+=tr;imag[a]+=ti;const nwr=wr*wr0-wi*wi0;wi=wr*wi0+wi*wr0;wr=nwr}}}
  const freq=new Uint8Array(N/2);let low=0,limit=Math.max(4,Math.floor(freq.length*.07)),max=0;
  for(let i=0;i<freq.length;i++){const mag=Math.sqrt(real[i]*real[i]+imag[i]*imag[i])*2/N;max=Math.max(max,mag);freq[i]=Math.min(255,Math.round(mag*900))}
@@ -54,6 +54,7 @@ function fftForFrame(channels,sampleRate,seconds){
 async function loadMuxer(){return await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs')}
 async function encodeOffline(){
  if(!audioBlob||recording)return;
+ cancelAnimationFrame(raf);
  if(!('VideoEncoder'in window)||!('AudioEncoder'in window)||!('VideoFrame'in window)){throw new Error('В этом браузере нет WebCodecs. Офлайн-экспорт требует актуальный Chrome.')}
  const format=$('exportFormat').value,fps=+$('fps').value;
  const decodeCtx=new(window.AudioContext||window.webkitAudioContext)();
@@ -103,7 +104,7 @@ async function startExport(){
   $('downloadLink').href=lastBlobUrl;$('downloadLink').download='alexter-visualizer.'+extension;$('downloadLink').textContent='↓ Сохранить '+extension.toUpperCase()+' на устройство';$('downloadLink').hidden=false;
   $('progressBar').style.width='100%';$('exportStatus').textContent='Готово · '+(blob.size/1048576).toFixed(1)+' MB · офлайн · '+extension.toUpperCase();
  }catch(e){console.error(e);$('exportStatus').textContent='Ошибка офлайн-экспорта: '+e.message;alert('Не удалось создать видео. '+e.message)}
- finally{recording=false;$('exportBtn').disabled=false;resizeCanvas(false);lastFrame=0}
+ finally{recording=false;$('exportBtn').disabled=false;resizeCanvas(false);lastFrame=0;draw()}
 }
 $('exportBtn').addEventListener('click',startExport);
 ['intensity','bars','bass','speed','glow','pulseAmount','lightningPower','lightningRate'].forEach(id=>$(id).addEventListener('input',()=>$(id+'Out').textContent=$(id).value+(id==='bars'||id==='lightningRate'?'':'%')));
