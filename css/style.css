@@ -50,3 +50,6 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;ba
 @media(max-width:520px){.audio-fx-panel{padding:10px}.audio-fx-title{font-size:9px}.audio-fx-title small{font-size:7px}.fx-check{font-size:10px}}
 
 .export-options label{display:flex;flex-direction:column;gap:7px}.export-options select{width:100%}@media(max-width:520px){.export-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* OFFLINE EXPORT STATUS */
+#exportStatus{line-height:1.45}.export-btn:disabled{filter:saturate(.55)}
