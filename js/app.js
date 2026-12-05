@@ -80,7 +80,7 @@ async function encodeOffline(){
   const seconds=frame/fps,analysis=fftForFrame(channels,audioBuffer.sampleRate,seconds);
   draw(seconds*1000,analysis);
   const vf=new VideoFrame(canvas,{timestamp:Math.round(frame*1000000/fps),duration:Math.round(1000000/fps)});
-  videoEncoder.encode(vf,{keyFrame:frame%(fps*2)===0});vf.close();
+  videoEncoder.encode(vf,{keyFrame:frame%(fps*2)===0});vf.close();while(videoEncoder.encodeQueueSize>8)await new Promise(resolve=>videoEncoder.addEventListener('dequeue',resolve,{once:true}));
   if(frame%12===0){$('progressBar').style.width=(frame/totalFrames*85)+'%';$('exportStatus').textContent='Офлайн-рендер кадров · '+Math.round(frame/totalFrames*100)+'%';await new Promise(r=>setTimeout(r,0))}
  }
  const chunkSize=1024;
@@ -88,7 +88,7 @@ async function encodeOffline(){
   const count=Math.min(chunkSize,totalSamples-offset),planar=new Float32Array(count*channelsCount);
   for(let c=0;c<channelsCount;c++)planar.set(channels[c].subarray(offset,offset+count),c*count);
   const ad=new AudioData({format:'f32-planar',sampleRate:audioBuffer.sampleRate,numberOfFrames:count,numberOfChannels:channelsCount,timestamp:Math.round(offset*1000000/audioBuffer.sampleRate),data:planar});
-  audioEncoder.encode(ad);ad.close();
+  audioEncoder.encode(ad);ad.close();while(audioEncoder.encodeQueueSize>16)await new Promise(resolve=>audioEncoder.addEventListener('dequeue',resolve,{once:true}));
   if(offset%(chunkSize*24)===0){$('progressBar').style.width=(85+offset/totalSamples*10)+'%';$('exportStatus').textContent='Кодирование звука · '+Math.round(offset/totalSamples*100)+'%';await new Promise(r=>setTimeout(r,0))}
  }
  await Promise.all([videoEncoder.flush(),audioEncoder.flush()]);videoEncoder.close();audioEncoder.close();if(encoderFailure)throw encoderFailure;muxer.finalize();
