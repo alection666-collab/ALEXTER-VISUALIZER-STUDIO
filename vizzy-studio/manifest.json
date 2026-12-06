@@ -1,0 +1,9 @@
+{
+  "name": "ALEXTER VIZZY LAB",
+  "short_name": "VIZZY LAB",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#11131b",
+  "theme_color": "#11131b",
+  "description": "Browser-based audiovisual editor"
+}
